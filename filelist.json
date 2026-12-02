@@ -1,5 +1,5 @@
 {
-  "version": "1498F472494970038C5213121783780B",
+  "version": "D47E16FEA7C8E582AFB6D6F655EA960B",
   "repo": "https://raw.githubusercontent.com/netusre/drpy-plugin-installer/master/plugins_runtime/",
   "files": [
     {
@@ -77,8 +77,8 @@
     {
       "p": "libs_py/base/hiker.py",
       "u": "libs_py/base/hiker.py",
-      "s": 1376,
-      "h": "137694C93B3D72E56007BF0A09E8D53E"
+      "s": 1454,
+      "h": "7AEC2B214E94FCBAE0AA1FD215AE1F8E"
     },
     {
       "p": "libs_py/base/hikerPop.py",
