@@ -150,6 +150,15 @@ function toPyJson(json) {
 }
 const cPath = getPath("hiker://files/_cache/py/").slice(7);
 
+// 确保缓存目录存在, 否则首次下载/复制会因父目录缺失失败
+function ensureCacheDir() {
+    if (!cPath) return;
+    try {
+        let dir = new File(cPath);
+        if (!dir.exists()) dir.mkdirs();
+    } catch (e) {}
+}
+
 function runPy(path, mname, nocache) {
     let name = "";
     let mpath = "";
@@ -178,6 +187,7 @@ function runPy(path, mname, nocache) {
         }
     }
     if (path.startsWith("http")) {
+        ensureCacheDir();
         if(nocache){
            downloadFile(path, (mpath = cPath + modName + ".py"));
         }else {
@@ -185,6 +195,7 @@ function runPy(path, mname, nocache) {
         }
     } else {
         mpath = cPath + name + ".py";
+        ensureCacheDir();
         // 已存在且内容一致则跳过复制, 避免每次加载都重复 FileUtil.copy 同内容文件 (仅首次/变更时落缓存)
         try {
             var _srcF = new File(path), _dstF = new File(mpath);
