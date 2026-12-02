@@ -1,5 +1,5 @@
 {
-  "version": "BFAFB9403E793A0EB40FFE5F4859B215",
+  "version": "DB3EBF12BADACC3752EFA0D7E9F1FC65",
   "repo": "https://raw.githubusercontent.com/netusre/drpy-plugin-installer/master/plugins_runtime/",
   "files": [
     {
@@ -179,8 +179,8 @@
     {
       "p": "libs_py/soupsieve/__meta__.py",
       "u": "libs_py/soupsieve/__meta__.py",
-      "s": 6842,
-      "h": "780B9793107B94788DB3D77BCEF41A1C"
+      "s": 6766,
+      "h": "EABB5C674B1BF42310FF6BE5131FAA57"
     },
     {
       "p": "libs_py/soupsieve/css_match.py",
