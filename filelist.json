@@ -1,12 +1,12 @@
 {
-  "version": "877B302718FDAD38819E77244D66A066",
+  "version": "3C764BC7E65B5BAED33D17470C3B5274",
   "repo": "https://raw.githubusercontent.com/netusre/drpy-plugin-installer/master/plugins_runtime/",
   "files": [
     {
       "p": "PythonHiker.js",
       "u": "PythonHiker.js",
-      "s": 9438,
-      "h": "1D6E9249CA1B55E0EFF601DE5E210403"
+      "s": 9732,
+      "h": "4A359BD8148B9EF4C2D216B3CB42F917"
     },
     {
       "p": "arm64-v8a/libchaquopy_java.so",
