@@ -479,23 +479,30 @@ class BaseSpider:  # 不使用 ABCMeta, 允许源只实现部分方法即可实�
         """
         if obj is None:
             return url
-        if '?' in url:
-            old_query = url.split('?')[1]
-            old_params = {}
+        fragment = ''
+        if '#' in url:
+            url, _, fragment = url.partition('#')
+            fragment = '#' + fragment
+        base_url, has_query, old_query = url.partition('?')
+        old_params = {}
+        if has_query:
             for text in old_query.split('&'):
-                key = text.split('=')[0]
-                value = text.split('=')[1]
+                if not text:
+                    continue
+                key, _, value = text.partition('=')
+                if not key:
+                    continue
                 old_params[key] = value
-        else:
-            old_params = {}
 
         new_obj = old_params.copy()
         new_obj.update(obj)
         param_list = [f'{i}={new_obj[i]}' for i in new_obj]
         prs = '&'.join(param_list)
         if param_list:
-            url = url.split('?')[0] + '?' + prs
-        return url
+            url = base_url + '?' + prs
+        else:
+            url = base_url
+        return url + fragment
 
     @staticmethod
     def to_lower_camel_case(x):
@@ -739,7 +746,9 @@ class BaseSpider:  # 不使用 ABCMeta, 允许源只实现部分方法即可实�
         text = self.remove_comments(text)
         localdict = {'true': True, 'false': False, 'null': None}
         self.safe_eval(f'result={text}', localdict)
-        result = localdict.get('result') or {}
+        result = localdict.get('result')
+        if result is None:
+            result = {}
         return result
 
     def fixAdM3u8(self, m3u8_text, m3u8_url='', ad_remove=''):
@@ -760,42 +769,36 @@ class BaseSpider:  # 不使用 ABCMeta, 允许源只实现部分方法即可实�
 
         print(ad_remove)
 
-        # 开头
-        m3u8_start = m3u8_text[:m3u8_text.find('#EXTINF')].strip()
-        # 中间
-        m3u8_body = m3u8_text[m3u8_text.find('#EXTINF'):m3u8_text.find('#EXT-X-ENDLIST')].strip()
-        # 结尾
-        m3u8_end = m3u8_text[m3u8_text.find('#EXT-X-ENDLIST'):].strip()
-
-        murls = []
-        m3_body_list = m3u8_body.splitlines()
-        m3_len = len(m3_body_list)
+        # 按行解析, 保留所有标签与行, 避免无 ENDLIST / 缺 URL / 尾部 DISCONTINUITY 时切片越界
+        lines = m3u8_text.splitlines()
+        line_count = len(lines)
+        result = []
         i = 0
-        while i < m3_len:
-            mi = m3_body_list[i]
-            mi_1 = m3_body_list[i + 1]
+        while i < line_count:
+            mi = lines[i]
             if mi.startswith('#EXTINF'):
-                murls.append('&'.join([mi, mi_1]))
-                i += 2
-            elif mi.startswith('#EXT-X-DISCONTINUITY'):
-                mi_2 = m3_body_list[i + 2]
-                murls.append('&'.join([mi, mi_1, mi_2]))
-                i += 3
+                group = [mi]
+                j = i + 1
+                # 跳过 EXTINF 与媒体地址之间的空行(保留原样)
+                while j < line_count and not lines[j].strip():
+                    group.append(lines[j])
+                    j += 1
+                if j < line_count and not lines[j].startswith('#'):
+                    murl = lines[j]
+                    if not murl.startswith('http') and m3u8_url.startswith('http'):
+                        murl = self.urljoin(m3u8_url, murl)
+                    group.append(murl)
+                    i = j + 1
+                else:
+                    i = j
+                if ad_remove and self.regStr('\n'.join(group), ad_remove):
+                    pass
+                else:
+                    result.extend(group)
             else:
-                break
-        new_m3u8_body = []
-        for murl in murls:
-            if ad_remove and self.regStr(murl, ad_remove):
-                pass
-            else:
-                murl_list = murl.split('&')
-                if not murl_list[-1].startswith('http') and m3u8_url.startswith('http'):
-                    murl_list[-1] = self.urljoin(m3u8_url, murl_list[-1])
-                new_m3u8_body.extend(murl_list)
-
-        new_m3u8_body = '\n'.join(new_m3u8_body).strip()
-        m3u8_text = '\n'.join([m3u8_start, new_m3u8_body, m3u8_end]).strip()
-        return m3u8_text
+                result.append(mi)
+                i += 1
+        return '\n'.join(result).strip()
 
     def eval_computer(self, text):
         """
@@ -805,8 +808,7 @@ class BaseSpider:  # 不使用 ABCMeta, 允许源只实现部分方法即可实�
         """
         localdict = {}
         self.safe_eval(f'ret={text.replace("=", "")}', localdict)
-        ret = localdict.get('ret') or None
-        return ret
+        return localdict.get('ret')
 
     def safe_eval(self, code: str = '', localdict: dict = None):
         """
@@ -826,7 +828,7 @@ class BaseSpider:  # 不使用 ABCMeta, 允许源只实现部分方法即可实�
         else:
             builtins = builtins.copy()
         for key in ['__import__', 'eval', 'exec', 'globals', 'dir', 'copyright', 'open', 'quit']:
-            del builtins[key]  # 删除不安全的关键字
+            builtins.pop(key, None)  # 删除不安全的关键字(缺失时忽略)
         # print(builtins)
         global_dict = {'__builtins__': builtins,
                        'json': json, 'print': print,
