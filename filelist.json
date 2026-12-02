@@ -1,5 +1,5 @@
 {
-  "version": "6827261AE20F3608934F432E316EC384",
+  "version": "E725883AA6AA830DA8CA6C79477F4ABD",
   "repo": "https://raw.githubusercontent.com/netusre/drpy-plugin-installer/master/plugins_runtime/",
   "files": [
     {
@@ -203,8 +203,8 @@
     {
       "p": "libs_py/soupsieve/pretty.py",
       "u": "libs_py/soupsieve/pretty.py",
-      "s": 4053,
-      "h": "E25C2563E847866ABE6ADBB03DB5C868"
+      "s": 4033,
+      "h": "4D88834F3E9F0390A3CCF377ACB99DAC"
     },
     {
       "p": "libs_py/soupsieve/py.typed",
