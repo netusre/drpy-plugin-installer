@@ -1,6 +1,6 @@
 from com.lxj.xpopup.interfaces import XPopupCallback
 from java import *
-from java.util.concurrent import CountDownLatch
+from java.util.concurrent import CountDownLatch, TimeUnit
 from java.lang import Runnable, String
 from com.example.hikerview.utils import ThreadTool
 from com.lxj.xpopup import XPopup
@@ -88,7 +88,7 @@ def confirmSync(title, content, *,okTitle="确认", cancelTitle="取消", hideCa
     ThreadTool.INSTANCE.runOnUI(PyRunnable(lambda:xpop.show()))
     
     #countDownLatch.await()
-    getattr(countDownLatch,"await",None)()
+    getattr(countDownLatch, "await")(60, TimeUnit.SECONDS)
     return result
 def inputConfirmSync(title, *, content=None,defaultValue=None, hint=None,noAutoSoft=True, noDismissOnBack=True, noDismissOnBlank=True):
     countDownLatch=CountDownLatch(1)
@@ -97,17 +97,17 @@ def inputConfirmSync(title, *, content=None,defaultValue=None, hint=None,noAutoS
     def t(*args):
         nonlocal result
         result=args[0]
-    xpop=XPopup.Builder(njs.getCurrentActivity(None)).autoOpenSoftInput(noAutoSoft).autoFocusEditText(noAutoSoft).dismissOnTouchOutside(noDismissOnBlank).dismissOnBackPressed(noDismissOnBack).setPopupCallback(newSimpleCallback(onDismiss=lambda *args :countDownLatch.countDown())).asInputConfirm(title, content, defaultValue, hint, PyOnInputConfirmListener(t) , None,0)
+    xpop=XPopup.Builder(njs.getCurrentActivity(None)).autoOpenSoftInput(not noAutoSoft).autoFocusEditText(not noAutoSoft).dismissOnTouchOutside(noDismissOnBlank).dismissOnBackPressed(noDismissOnBack).setPopupCallback(newSimpleCallback(onDismiss=lambda *args :countDownLatch.countDown())).asInputConfirm(title, content, defaultValue, hint, PyOnInputConfirmListener(t) , None,0)
     ThreadTool.INSTANCE.runOnUI(PyRunnable(lambda:xpop.show()))
     
     #countDownLatch.await()
-    getattr(countDownLatch,"await",None)()
+    getattr(countDownLatch, "await")(60, TimeUnit.SECONDS)
     return result
 
 def confirm(title, content, *,okTitle="确认", cancelTitle="取消", hideCancel=False, noDismissOnBack=True, noDismissOnBlank=True, ok=empty, cancel=empty):
     xpop=XPopup.Builder(njs.getCurrentActivity(None)).dismissOnTouchOutside(noDismissOnBlank).dismissOnBackPressed(noDismissOnBack).asConfirm(title, content, cancelTitle, okTitle,PyOnConfirmListener(ok) , PyOnCancelListener(cancel), hideCancel)
     ThreadTool.INSTANCE.runOnUI(PyRunnable(lambda:xpop.show()))
 def inputConfirm(title, *, content=None,defaultValue=None, hint=None,noAutoSoft=True, noDismissOnBack=True, noDismissOnBlank=True, ok=empty):
-    xpop=XPopup.Builder(njs.getCurrentActivity(None)).autoOpenSoftInput(noAutoSoft).autoFocusEditText(noAutoSoft).dismissOnTouchOutside(noDismissOnBlank).dismissOnBackPressed(noDismissOnBack).asInputConfirm(title, content, defaultValue, hint, PyOnInputConfirmListener(ok) , None,0)
+    xpop=XPopup.Builder(njs.getCurrentActivity(None)).autoOpenSoftInput(not noAutoSoft).autoFocusEditText(not noAutoSoft).dismissOnTouchOutside(noDismissOnBlank).dismissOnBackPressed(noDismissOnBack).asInputConfirm(title, content, defaultValue, hint, PyOnInputConfirmListener(ok) , None,0)
     ThreadTool.INSTANCE.runOnUI(PyRunnable(lambda:xpop.show()))
     
