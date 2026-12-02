@@ -20,6 +20,9 @@ def _dictToJSONObject(dic):
         return JSON.parseObject('{}')
     return JSON.parseObject(json.dumps(dic))
 
+def confirm(options):
+    njs.confirm(_dictToJSONObject(options), MY_TICKET)
+
 def log(*objects, sep=' ', end='\n', file = sys.stdout, flush=False):
     #输出到文件大概用不到先不实现
     output = sep.join(map(str, objects))
